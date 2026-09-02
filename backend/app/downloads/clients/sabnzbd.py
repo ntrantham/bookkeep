@@ -34,6 +34,8 @@ class SabnzbdClient:
         use_ssl: bool = False,
         url_base: Optional[str] = None,
         category: Optional[str] = None,
+        ebook_category: Optional[str] = None,
+        audiobook_category: Optional[str] = None,
         path_mappings: Optional[Dict[str, str]] = None,
     ):
         """
@@ -46,6 +48,8 @@ class SabnzbdClient:
             use_ssl: Use HTTPS connection
             url_base: URL base path for reverse proxy (e.g., "/sabnzbd")
             category: Default category for downloads
+            ebook_category: Category to use for ebook downloads
+            audiobook_category: Category to use for audiobook downloads
             path_mappings: Docker path mappings {"container_path": "host_path"}
         """
         self.host = host
@@ -54,6 +58,8 @@ class SabnzbdClient:
         self.use_ssl = use_ssl
         self.url_base = url_base
         self.category = category
+        self.ebook_category = ebook_category
+        self.audiobook_category = audiobook_category
         self.path_mappings = path_mappings or {}
 
         # Build base URL
@@ -62,6 +68,22 @@ class SabnzbdClient:
         self.base_url = f"{protocol}://{self.host}:{self.port}{base_path}/api"
 
         self.session = requests.Session()
+
+    def get_category_for_format(self, format_type: Optional[str] = None) -> Optional[str]:
+        """
+        Get the appropriate category based on download format.
+
+        Args:
+            format_type: "ebook", "audiobook", or None
+
+        Returns:
+            The format-specific category, or the default category as fallback
+        """
+        if format_type == "ebook" and self.ebook_category:
+            return self.ebook_category
+        elif format_type == "audiobook" and self.audiobook_category:
+            return self.audiobook_category
+        return self.category
 
     def _api_call(
         self,

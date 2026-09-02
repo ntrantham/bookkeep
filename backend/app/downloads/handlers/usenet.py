@@ -107,6 +107,8 @@ class UsenetHandler(DownloadHandler):
                             use_ssl=client_config.use_ssl,
                             url_base=client_config.url_base,
                             category=client_config.category,
+                            ebook_category=client_config.ebook_category,
+                            audiobook_category=client_config.audiobook_category,
                             path_mappings=path_mappings,
                         )
                     else:  # nzbget
@@ -118,6 +120,8 @@ class UsenetHandler(DownloadHandler):
                             use_ssl=client_config.use_ssl,
                             url_base=client_config.url_base,
                             category=client_config.category,
+                            ebook_category=client_config.ebook_category,
+                            audiobook_category=client_config.audiobook_category,
                             path_mappings=path_mappings,
                         )
 
@@ -201,9 +205,9 @@ class UsenetHandler(DownloadHandler):
                         message="Adding NZB to client"
                     ))
 
-                # Use the client's configured category (from download client settings)
-                # This respects the user's NZBGet category configuration
-                category = client.category
+                # Use the format-specific category (ebook vs audiobook) from download
+                # client settings, falling back to the client's default category
+                category = client.get_category_for_format(task.format)
 
                 # Generate NZB name from release title
                 nzb_name = f"{task.release_title or 'download'}.nzb"
